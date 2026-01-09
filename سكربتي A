@@ -1,0 +1,121 @@
+local Library = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- [ إعداد الواجهة ]
+local Window = Library:CreateWindow({
+   Name = "👑 إمبراطورية أبو لجين | النسخة المتكاملة",
+   LoadingTitle = "جاري تفعيل كل القوى... 👁️‍🗨️⚡",
+   LoadingSubtitle = "بواسطة الأسطورة أبو لجين",
+   ConfigurationSaving = { Enabled = true, FolderName = "AbuLujainTotal", FileName = "Main" },
+   KeybindSource = "RightControl" 
+})
+
+-- ================== [ 📢 رسائل الترحيب ودعم التيك توك ] ==================
+Library:Notify({
+   Title = "أهلاً بك يا ملك! 👑",
+   Content = "استمتع بالهاك بس تابعني عل التيك",
+   Duration = 7
+})
+
+task.wait(1) -- تأخير بسيط بين الرسالتين
+
+Library:Notify({
+   Title = "حسابي الرسمي 📱",
+   Content = "هذه يوزري تيك a_10_20_30_40_50",
+   Duration = 10
+})
+
+-- [ الأقسام ]
+local MainTab = Window:CreateTab("التحكم والسرعة ⚡", 4483362458)
+local ProTab = Window:CreateTab("ميزات النخبة 🔥", 4483362458)
+local VisualTab = Window:CreateTab("كاشف ورؤية 👁️‍🗨️", 4483362458)
+
+-- ================== [ ⚡ قسم التحكم والسرعة ] ==================
+
+MainTab:CreateSlider({
+   Name = "تعديل السرعة 🚀",
+   Range = {16, 500},
+   Increment = 1,
+   CurrentValue = 16,
+   Callback = function(Value)
+      if game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("Humanoid") then
+         game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+      end
+   end,
+})
+
+MainTab:CreateToggle({
+   Name = "طيران الصقر ⚫🦅",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Flying = Value
+      local char = game.Players.LocalPlayer.Character
+      local root = char:WaitForChild("HumanoidRootPart")
+      if _G.Flying then
+         local bv = Instance.new("BodyVelocity", root)
+         bv.Name = "FlyV"; bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+         task.spawn(function()
+            while _G.Flying do
+               bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * 100
+               task.wait()
+            end
+            bv:Destroy()
+         end)
+      end
+   end,
+})
+
+-- ================== [ 🔥 قسم ميزات النخبة ] ==================
+
+ProTab:CreateToggle({
+   Name = "اختراق الجدران (Noclip) 🧱🔓",
+   CurrentValue = false,
+   Callback = function(Value)
+      _G.Noclip = Value
+      game:GetService("RunService").Stepped:Connect(function()
+         if _G.Noclip and game.Players.LocalPlayer.Character then
+            for _, v in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+               if v:IsA("BasePart") then v.CanCollide = false end
+            end
+         end
+      end)
+   end,
+})
+
+ProTab:CreateButton({
+   Name = "المغناطيس (جذب الجميع) 🧲",
+   Callback = function()
+      local player = game.Players.LocalPlayer
+      local myPos = player.Character.HumanoidRootPart.CFrame
+      for _, v in pairs(game.Players:GetPlayers()) do
+         if v ~= player and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+            v.Character.HumanoidRootPart.CFrame = myPos * CFrame.new(0, 0, -5)
+         end
+      end
+   end,
+})
+
+ProTab:CreateButton({
+   Name = "الاختفاء الشبح 👻",
+   Callback = function()
+      local char = game.Players.LocalPlayer.Character
+      for _, v in pairs(char:GetDescendants()) do
+         if v:IsA("BasePart") or v:IsA("Decal") then v.Transparency = 0.5 end
+      end
+   end,
+})
+
+-- ================== [ 👁️‍🗨️ قسم الكاشف (ESP) ] ==================
+
+VisualTab:CreateButton({
+   Name = "تفعيل كاشف اللاعبين الملون 👁️‍🗨️🌈",
+   Callback = function()
+      for _, v in pairs(game.Players:GetPlayers()) do
+         if v ~= game.Players.LocalPlayer and v.Character then
+            local highlight = Instance.new("Highlight", v.Character)
+            highlight.FillColor = Color3.fromHSV(math.random(), 1, 1)
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+            highlight.FillTransparency = 0.4
+         end
+      end
+   end,
+})
